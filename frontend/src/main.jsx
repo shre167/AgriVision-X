@@ -6,10 +6,21 @@ import {
 } from 'recharts';
 import './app.css';
 
-const api = async (url, options) => {
-  const response = await fetch(url, options);
+// Render backend URL supplied through Vercel's VITE_API_URL environment variable.
+// The empty fallback keeps local development working with the Vite /api proxy.
+const API_BASE_URL = (import.meta.env.VITE_API_URL || '').replace(/\\/+$/, '');
+
+const api = async (url, options = {}) => {
+  // Keep API paths such as /api/crops unchanged, but send them to Render in production.
+  const endpoint = `${API_BASE_URL}${url.startsWith('/') ? url : `/${url}`}`;
+
+  const response = await fetch(endpoint, options);
   const payload = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(payload.error || 'Something went wrong. Please try again.');
+
+  if (!response.ok) {
+    throw new Error(payload.error || `Request failed (${response.status}). Please try again.`);
+  }
+
   return payload;
 };
 const query = values => new URLSearchParams(Object.entries(values).filter(([, v]) => v !== '' && v != null)).toString();
