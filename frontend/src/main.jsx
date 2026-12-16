@@ -8,7 +8,7 @@ import './app.css';
 
 // Render backend URL supplied through Vercel's VITE_API_URL environment variable.
 // The empty fallback keeps local development working with the Vite /api proxy.
-const API_BASE_URL = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
+const API_BASE_URL = import.meta.env.VITE_API_URL || '';
 
 const api = async (url, options = {}) => {
   // Keep API paths such as /api/crops unchanged, but send them to Render in production.
