@@ -5,6 +5,7 @@ import joblib
 import numpy as np
 import pandas as pd
 from flask import Flask, request, jsonify, send_from_directory
+from flask_cors import CORS
 
 ROOT = Path(__file__).resolve().parent
 FRONTEND_DIST = ROOT.parent / "frontend" / "dist"
@@ -26,6 +27,19 @@ DATA["Annual_Rainfall"] = pd.to_numeric(DATA["Annual_Rainfall"], errors="coerce"
 DATA = DATA.dropna(subset=["Yield", "Annual_Rainfall"])
 
 app = Flask(__name__, static_folder=None)
+
+# Configure CORS for production Vercel frontends
+CORS(app, resources={
+    r"/api/*": {
+        "origins": [
+            "https://agrivision-x-frontend.vercel.app",
+            "https://agrivision-x-frontend-git-main-shreya-samals-projects.vercel.app"
+        ],
+        "methods": ["GET", "POST", "OPTIONS"],
+        "allow_headers": ["Content-Type"],
+        "supports_credentials": True
+    }
+})
 
 
 def unit_for(crop: str) -> str:
